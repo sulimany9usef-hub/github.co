@@ -1,0 +1,203 @@
+HTML
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>امتحان تطبيقات الويب</title>
+
+<style>
+body{
+    background:#f0ebf8;
+    font-family:Tahoma;
+    padding:10px;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+}
+.form-card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:15px;
+}
+.hidden{
+    display:none;
+}
+label{
+    display:block;
+    margin:10px 0;
+}
+button{
+    width:100%;
+    padding:12px;
+    background:#673ab7;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+button:hover{
+    background:#5a2ea6;
+}
+.result{
+    background:#d4edda;
+    padding:15px;
+    text-align:center;
+    margin-top:20px;
+    font-size:18px;
+}
+.timer{
+    background:white;
+    padding:10px;
+    text-align:center;
+    font-weight:bold;
+    border:2px solid #673ab7;
+    margin-bottom:15px;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<!-- البداية -->
+<div id="start-screen" class="form-card">
+    <h2>امتحان تطبيقات الويب</h2>
+    <input id="name" placeholder="الاسم الكامل">
+    <input id="email" placeholder="البريد الإلكتروني">
+    <button onclick="startExam()">بدء الامتحان</button>
+</div>
+
+<!-- الامتحان -->
+<div id="exam-screen" class="hidden">
+
+<div id="timer" class="timer"></div>
+<h3 id="student-name"></h3>
+
+<form id="quizForm"></form>
+
+<div id="result" class="result hidden"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let questions = [
+"HTML تعني؟",
+"أكبر عنوان؟",
+"لغة تعمل في المتصفح؟",
+"رمز # يستخدم مع؟",
+"تغيير لون الخلفية؟",
+"تعليق JavaScript؟",
+"قائمة مرقمة؟",
+"HTTPS يعني؟",
+"وسم الرابط؟",
+"حجم الخط؟",
+"امتداد JS؟",
+"مسافة داخلية؟",
+"القيمة الافتراضية position؟",
+"وسم الصورة؟",
+"ما هو DOM؟"
+];
+
+let time = 120;
+let timer;
+let loaded = false;
+
+function startExam(){
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+
+    if(name === "" || email === ""){
+        alert("أدخل الاسم والبريد");
+        return;
+    }
+
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("exam-screen").classList.remove("hidden");
+
+    document.getElementById("student-name").innerText = "👤 " + name;
+
+    if(!loaded){
+        loadQuestions();
+        loaded = true;
+    }
+
+    startTimer();
+}
+
+function loadQuestions(){
+    let form = document.getElementById("quizForm");
+
+    for(let i=0;i<questions.length;i++){
+        let div = document.createElement("div");
+        div.className="form-card";
+
+        div.innerHTML = 
+        <p>${i+1}️⃣ ${questions[i]}</p>
+        <label><input type="radio" name="q${i}" value="1"> الخيار الأول</label>
+        <label><input type="radio" name="q${i}" value="0"> الخيار الثاني</label>
+        ;
+
+        form.appendChild(div);
+    }
+
+    let btn = document.createElement("button");
+    btn.type = "button";
+    btn.innerText = "📤 إرسال الامتحان";
+    btn.onclick = submitExam;
+
+    form.appendChild(btn);
+}
+
+function startTimer(){
+    timer = setInterval(() => {
+
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+
+        document.getElementById("timer").innerText =
+        ⏳ الوقت المتبقي: ${min}:${sec < 10 ? "0"+sec : sec};
+
+        if(time <= 0){
+            clearInterval(timer);
+            submitExam();
+        }
+
+        time--;
+    },1000);
+}
+
+function submitExam(){
+    clearInterval(timer);
+
+    let score = 0;
+    let total = questions.length;
+
+    for(let i=0;i<total;i++){
+        let q = document.querySelector(input[name="q${i}"]:checked);
+        if(q && q.value == "1"){
+            score++;
+        }
+    }
+
+    document.getElementById("quizForm").style.display = "none";
+
+    let resultBox = document.getElementById("result");
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = 🎯 درجتك: ${score} من ${total};
+}
+
+</script>
+
+</body>
+</html>
